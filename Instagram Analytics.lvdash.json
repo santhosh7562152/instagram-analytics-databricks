@@ -1,0 +1,1943 @@
+{
+  "datasets": [
+    {
+      "name": "80ba1fa8",
+      "displayName": "kpi_summary",
+      "queryLines": [
+        "SELECT m.posts, m.likes, m.comments, m.engagement, f.followers\r\n",
+        "FROM (SELECT SUM(posts) AS posts, SUM(total_likes) AS likes,\r\n",
+        "             SUM(total_comments) AS comments, SUM(total_engagement) AS engagement\r\n",
+        "      FROM workspace.gold.monthly_activity_summary) m\r\n",
+        "CROSS JOIN (SELECT MAX(total_followers) AS followers\r\n",
+        "            FROM workspace.gold.follower_growth_daily) f"
+      ]
+    },
+    {
+      "name": "8fc9c26c",
+      "displayName": "monthly_activity",
+      "queryLines": [
+        "SELECT month, posts, total_likes, total_comments, total_engagement,\r\n",
+        "       engagement_per_post, engagement_mom_pct, engagement_3m_avg\r\n",
+        "FROM workspace.gold.monthly_activity_summary\r\n",
+        "ORDER BY month"
+      ]
+    },
+    {
+      "name": "f358a4ec",
+      "displayName": "follower_growth",
+      "queryLines": [
+        "SELECT month, new_followers, total_followers, growth_rate_pct\r\n",
+        "FROM workspace.gold.follower_growth_monthly\r\n",
+        "ORDER BY month"
+      ]
+    },
+    {
+      "name": "4c377e42",
+      "displayName": "content_type",
+      "queryLines": [
+        "SELECT content_type, items, avg_likes, avg_comments,\r\n",
+        "       avg_total_engagement, avg_views, avg_watch_seconds, completion_rate_pct\r\n",
+        "FROM workspace.gold.content_type_performance\r\n",
+        "ORDER BY content_type;\r\n",
+        "SELECT\r\n",
+        "  CASE content_type\r\n",
+        "    WHEN 'image'    THEN '📷 Image'\r\n",
+        "    WHEN 'carousel' THEN '🎠 Carousel'\r\n",
+        "    WHEN 'video'    THEN '🎬 Video'\r\n",
+        "    ELSE '🎞️ Reel'\r\n",
+        "  END AS content_label,\r\n",
+        "  content_type, items, avg_likes, avg_comments,\r\n",
+        "  avg_total_engagement, avg_views, avg_watch_seconds, completion_rate_pct\r\n",
+        "FROM workspace.gold.content_type_performance\r\n",
+        "ORDER BY content_type"
+      ]
+    },
+    {
+      "name": "f1baf0dc",
+      "displayName": "best_time",
+      "queryLines": [
+        "SELECT day_num, day_name, hour_of_day, posts, avg_total_engagement\r\n",
+        "FROM workspace.gold.best_time_to_post\r\n",
+        "ORDER BY day_num, hour_of_day"
+      ]
+    },
+    {
+      "name": "b546a1e0",
+      "displayName": "top_bottom",
+      "queryLines": [
+        "SELECT performance_group, rank, post_id, username, post_type, category,\r\n",
+        "       likes_count, comments_count, total_engagement, followers_count\r\n",
+        "FROM workspace.gold.top_bottom_posts\r\n",
+        "ORDER BY performance_group DESC, rank"
+      ]
+    },
+    {
+      "name": "0925e7f1",
+      "displayName": "hashtags",
+      "queryLines": [
+        "SELECT hashtag, times_used, avg_likes, avg_comments, avg_total_engagement,\r\n",
+        "       rank_by_usage, rank_by_performance, verdict\r\n",
+        "FROM workspace.gold.hashtag_performance\r\n",
+        "WHERE times_used >= 30\r\n",
+        "ORDER BY avg_total_engagement DESC"
+      ]
+    },
+    {
+      "name": "ec3576ca",
+      "displayName": "caption_length",
+      "queryLines": [
+        "SELECT length_label, posts, min_length, max_length,\r\n",
+        "       avg_likes, avg_comments, avg_total_engagement\r\n",
+        "FROM workspace.gold.caption_length_vs_engagement\r\n",
+        "ORDER BY length_label"
+      ]
+    },
+    {
+      "name": "9560dc47",
+      "displayName": "emoji",
+      "queryLines": [
+        "SELECT emoji_group, posts, avg_likes, avg_comments, avg_total_engagement\r\n",
+        "FROM workspace.gold.emoji_vs_engagement\r\n",
+        "ORDER BY emoji_group;\r\n",
+        "SELECT\r\n",
+        "  CASE emoji_group\r\n",
+        "    WHEN '0 - no emoji'    THEN '🚫 No emoji'\r\n",
+        "    WHEN '1 - one emoji'   THEN '😀 One emoji'\r\n",
+        "    ELSE '😍 Two or more'\r\n",
+        "  END AS emoji_label,\r\n",
+        "  emoji_group, posts, avg_likes, avg_comments, avg_total_engagement\r\n",
+        "FROM workspace.gold.emoji_vs_engagement\r\n",
+        "ORDER BY emoji_group"
+      ]
+    },
+    {
+      "name": "b038c13b",
+      "displayName": "sentiment_overall",
+      "queryLines": [
+        "SELECT sentiment, comments, pct\r\n",
+        "FROM workspace.gold.comment_sentiment_overall\r\n",
+        "ORDER BY comments DESC;\r\n",
+        "SELECT\r\n",
+        "  CASE sentiment\r\n",
+        "    WHEN 'positive' THEN '😊 Positive'\r\n",
+        "    WHEN 'negative' THEN '😠 Negative'\r\n",
+        "    ELSE '😐 Neutral'\r\n",
+        "  END AS sentiment_label,\r\n",
+        "  sentiment, comments, pct\r\n",
+        "FROM workspace.gold.comment_sentiment_overall\r\n",
+        "ORDER BY comments DESC"
+      ]
+    },
+    {
+      "name": "1a0c8dc4",
+      "displayName": "top_commenters",
+      "queryLines": [
+        "SELECT rank, username, account_type, country, total_comments,\r\n",
+        "       posts_commented_on, creators_engaged, active_days, cumulative_pct\r\n",
+        "FROM workspace.gold.top_commenters\r\n",
+        "WHERE rank <= 20\r\n",
+        "ORDER BY rank"
+      ]
+    },
+    {
+      "name": "7f46a4ea",
+      "displayName": "commenter_tiers",
+      "queryLines": [
+        "SELECT activity_tier, commenters, comments, avg_comments_per_user, pct_of_all_comments\r\n",
+        "FROM workspace.gold.commenter_activity_tiers\r\n",
+        "ORDER BY activity_tier"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "4707ea07",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "cfdfed52",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8fc9c26c",
+                  "fields": [
+                    {
+                      "name": "$month_44cdad0d",
+                      "variable": "month_44cdad0d"
+                    },
+                    {
+                      "name": "sum(total_engagement)",
+                      "expression": "SUM(`total_engagement`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "📊 Total Engagement by Month"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "$month_44cdad0d",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_engagement)",
+                  "axis": {
+                    "title": "Total engagement"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": [
+              {
+                "name": "month_44cdad0d",
+                "multiLevelDate": {
+                  "field": "month",
+                  "levels": [
+                    {
+                      "level": "yearly"
+                    },
+                    {
+                      "level": "monthly",
+                      "default": true
+                    },
+                    {
+                      "level": "weekly"
+                    },
+                    {
+                      "level": "daily"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "position": {
+            "x": 3,
+            "y": 11,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_engagement_per_post",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8fc9c26c",
+                  "fields": [
+                    {
+                      "name": "avg(engagement_per_post)",
+                      "expression": "AVG(`engagement_per_post`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🎯 Engagement per post"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(engagement_per_post)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "displayName": "Engagement per post"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "page_title_overview_v2",
+            "spec": {
+              "version": 1,
+              "widgetType": "text",
+              "encodings": {
+                "text": {
+                  "fields": [],
+                  "lines": [
+                    "## Overview"
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_posts_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80ba1fa8",
+                  "fields": [
+                    {
+                      "name": "sum(posts)",
+                      "expression": "SUM(`posts`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "📝 Posts"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(posts)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_likes_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80ba1fa8",
+                  "fields": [
+                    {
+                      "name": "sum(likes)",
+                      "expression": "SUM(`likes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "❤️ Likes"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(likes)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_comments_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80ba1fa8",
+                  "fields": [
+                    {
+                      "name": "sum(comments)",
+                      "expression": "SUM(`comments`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "💬 Comments"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(comments)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_engagement_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80ba1fa8",
+                  "fields": [
+                    {
+                      "name": "sum(engagement)",
+                      "expression": "SUM(`engagement`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🔥 Engagement"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(engagement)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_followers_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "80ba1fa8",
+                  "fields": [
+                    {
+                      "name": "sum(followers)",
+                      "expression": "SUM(`followers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "👥 Followers"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(followers)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "engagement_trend_v2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8fc9c26c",
+                  "fields": [
+                    {
+                      "name": "$month_drill",
+                      "variable": "month_drill"
+                    },
+                    {
+                      "name": "avg(total_engagement)",
+                      "expression": "AVG(`total_engagement`)"
+                    },
+                    {
+                      "name": "avg(engagement_3m_avg)",
+                      "expression": "AVG(`engagement_3m_avg`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "📈 Monthly Engagement vs 3-Month Average"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB",
+                  "#F5A623"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "$month_drill",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "axis": {
+                    "title": "Average engagement"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "avg(total_engagement)",
+                      "displayName": "Engagement"
+                    },
+                    {
+                      "fieldName": "avg(engagement_3m_avg)",
+                      "displayName": "3-month average"
+                    }
+                  ],
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": [
+              {
+                "multiLevelDate": {
+                  "field": "month",
+                  "levels": [
+                    {
+                      "level": "yearly"
+                    },
+                    {
+                      "level": "monthly",
+                      "default": true
+                    },
+                    {
+                      "level": "weekly"
+                    },
+                    {
+                      "level": "daily"
+                    }
+                  ]
+                },
+                "name": "month_drill"
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "posts_per_month_v2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8fc9c26c",
+                  "fields": [
+                    {
+                      "name": "$month_drill",
+                      "variable": "month_drill"
+                    },
+                    {
+                      "name": "sum(posts)",
+                      "expression": "SUM(`posts`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "📅 Posts per Month"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "$month_drill",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(posts)",
+                  "axis": {
+                    "title": "Posts"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": [
+              {
+                "multiLevelDate": {
+                  "field": "month",
+                  "levels": [
+                    {
+                      "level": "yearly"
+                    },
+                    {
+                      "level": "monthly",
+                      "default": true
+                    },
+                    {
+                      "level": "weekly"
+                    },
+                    {
+                      "level": "daily"
+                    }
+                  ]
+                },
+                "name": "month_drill"
+              }
+            ]
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "followers_trend_v2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f358a4ec",
+                  "fields": [
+                    {
+                      "name": "$month_drill",
+                      "variable": "month_drill"
+                    },
+                    {
+                      "name": "avg(total_followers)",
+                      "expression": "AVG(`total_followers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "👥 Total Followers Over Time"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "$month_drill",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(total_followers)",
+                  "axis": {
+                    "title": "Followers"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": [
+              {
+                "multiLevelDate": {
+                  "field": "month",
+                  "levels": [
+                    {
+                      "level": "yearly"
+                    },
+                    {
+                      "level": "monthly",
+                      "default": true
+                    },
+                    {
+                      "level": "weekly"
+                    },
+                    {
+                      "level": "daily"
+                    }
+                  ]
+                },
+                "name": "month_drill"
+              }
+            ]
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "followers_growth_rate_v2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f358a4ec",
+                  "fields": [
+                    {
+                      "name": "$month_drill",
+                      "variable": "month_drill"
+                    },
+                    {
+                      "name": "avg(growth_rate_pct)",
+                      "expression": "AVG(`growth_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🚀 Follower Growth Rate (%)"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "$month_drill",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(growth_rate_pct)",
+                  "axis": {
+                    "title": "Growth rate (%)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "domain": {
+                      "max": 100,
+                      "type": "custom"
+                    },
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": [
+              {
+                "multiLevelDate": {
+                  "field": "month",
+                  "levels": [
+                    {
+                      "level": "yearly"
+                    },
+                    {
+                      "level": "monthly",
+                      "default": true
+                    },
+                    {
+                      "level": "weekly"
+                    },
+                    {
+                      "level": "daily"
+                    }
+                  ]
+                },
+                "name": "month_drill"
+              }
+            ]
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "content",
+      "displayName": "Content",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title_content",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Content"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "caption_length_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ec3576ca",
+                  "fields": [
+                    {
+                      "name": "avg(avg_total_engagement)",
+                      "expression": "AVG(`avg_total_engagement`)"
+                    },
+                    {
+                      "name": "length_label",
+                      "expression": "`length_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "✍️ Avg Engagement by Caption Length"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "length_label",
+                  "axis": {
+                    "title": "Caption length"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_total_engagement)",
+                  "axis": {
+                    "title": "Average engagement"
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "domain": {
+                      "min": 0,
+                      "type": "custom"
+                    }
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(avg_total_engagement)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "content_type_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "4c377e42",
+                  "fields": [
+                    {
+                      "name": "avg(avg_total_engagement)",
+                      "expression": "AVG(`avg_total_engagement`)"
+                    },
+                    {
+                      "name": "content_label",
+                      "expression": "`content_label`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`content_type` NOT IN ('reel')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🎞️ Avg Engagement by Content Type"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "content_label",
+                  "axis": {
+                    "title": "Content type"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_total_engagement)",
+                  "axis": {
+                    "title": "Average engagement"
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "domain": {
+                      "min": 0,
+                      "type": "custom"
+                    }
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(avg_total_engagement)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "hashtag_scatter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0925e7f1",
+                  "fields": [
+                    {
+                      "name": "hashtag",
+                      "expression": "`hashtag`"
+                    },
+                    {
+                      "name": "times_used",
+                      "expression": "`times_used`"
+                    },
+                    {
+                      "name": "avg(avg_total_engagement)",
+                      "expression": "AVG(`avg_total_engagement`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "#️⃣ Hashtag Usage vs Avg Engagement"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "times_used",
+                  "axis": {
+                    "title": "Times used"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_total_engagement)",
+                  "axis": {
+                    "title": "Average engagement"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "hashtag"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "top_bottom_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b546a1e0",
+                  "fields": [
+                    {
+                      "name": "performance_group",
+                      "expression": "`performance_group`"
+                    },
+                    {
+                      "name": "rank",
+                      "expression": "`rank`"
+                    },
+                    {
+                      "name": "post_id",
+                      "expression": "`post_id`"
+                    },
+                    {
+                      "name": "username",
+                      "expression": "`username`"
+                    },
+                    {
+                      "name": "post_type",
+                      "expression": "`post_type`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "likes_count",
+                      "expression": "`likes_count`"
+                    },
+                    {
+                      "name": "comments_count",
+                      "expression": "`comments_count`"
+                    },
+                    {
+                      "name": "total_engagement",
+                      "expression": "`total_engagement`"
+                    },
+                    {
+                      "name": "followers_count",
+                      "expression": "`followers_count`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`performance_group`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`rank`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "fields": [],
+                  "value": "🏆 Top and Bottom Posts"
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "performance_group",
+                    "columnWidth": 120
+                  },
+                  {
+                    "fieldName": "rank",
+                    "columnWidth": 70
+                  },
+                  {
+                    "fieldName": "post_id",
+                    "columnWidth": 90
+                  },
+                  {
+                    "fieldName": "username",
+                    "columnWidth": 170
+                  },
+                  {
+                    "fieldName": "post_type",
+                    "columnWidth": 100
+                  },
+                  {
+                    "fieldName": "category",
+                    "columnWidth": 100
+                  },
+                  {
+                    "fieldName": "likes_count",
+                    "columnWidth": 110,
+                    "format": {
+                      "format": "0,0",
+                      "type": "numeral.js"
+                    }
+                  },
+                  {
+                    "fieldName": "comments_count",
+                    "columnWidth": 130,
+                    "format": {
+                      "format": "0,0",
+                      "type": "numeral.js"
+                    }
+                  },
+                  {
+                    "fieldName": "total_engagement",
+                    "columnWidth": 150,
+                    "format": {
+                      "format": "0,0",
+                      "type": "numeral.js"
+                    }
+                  },
+                  {
+                    "fieldName": "followers_count",
+                    "columnWidth": 140,
+                    "format": {
+                      "format": "0,0",
+                      "type": "numeral.js"
+                    }
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 0
+                    }
+                  },
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 1
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "emoji_bar_v2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9560dc47",
+                  "fields": [
+                    {
+                      "name": "avg(avg_total_engagement)",
+                      "expression": "AVG(`avg_total_engagement`)"
+                    },
+                    {
+                      "name": "emoji_label",
+                      "expression": "`emoji_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "😀 Avg Engagement by Emoji Group"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "emoji_label",
+                  "axis": {
+                    "title": "Emoji group"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_total_engagement)",
+                  "axis": {
+                    "title": "Average engagement"
+                  },
+                  "scale": {
+                    "domain": {
+                      "min": 0,
+                      "type": "custom"
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(avg_total_engagement)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "exact"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "timing_audience",
+      "displayName": "Timing and Audience",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title_timing",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Timing and Audience"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "best_time_heatmap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f1baf0dc",
+                  "fields": [
+                    {
+                      "name": "avg(avg_total_engagement)",
+                      "expression": "AVG(`avg_total_engagement`)"
+                    },
+                    {
+                      "name": "hour_of_day",
+                      "expression": "`hour_of_day`"
+                    },
+                    {
+                      "name": "day_name",
+                      "expression": "`day_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🕒 Best Time to Post"
+                }
+              },
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "hour_of_day",
+                  "axis": {
+                    "title": "Hour of day"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "day_name",
+                  "axis": {
+                    "title": "Day"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Mon",
+                        "Tue",
+                        "Wed",
+                        "Thu",
+                        "Fri",
+                        "Sat",
+                        "Sun"
+                      ]
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "avg(avg_total_engagement)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "colors": {
+                        "end": "#2D9DDB",
+                        "start": "#EFF3FF"
+                      },
+                      "mode": "custom-sequential"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top_commenters_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1a0c8dc4",
+                  "fields": [
+                    {
+                      "name": "sum(total_comments)",
+                      "expression": "SUM(`total_comments`)"
+                    },
+                    {
+                      "name": "username",
+                      "expression": "`username`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`rank` <= 10"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(`total_comments`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "🥇 Top Commenters by Total Comments"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "username",
+                  "axis": {
+                    "title": "Commenter"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "sum(total_comments)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_comments)",
+                  "axis": {
+                    "title": "Total comments"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "sum(total_comments)",
+                    "format": {
+                      "abbreviation": "none",
+                      "type": "number-plain"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "commenter_tiers_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7f46a4ea",
+                  "fields": [
+                    {
+                      "name": "avg(pct_of_all_comments)",
+                      "expression": "AVG(`pct_of_all_comments`)"
+                    },
+                    {
+                      "name": "activity_tier",
+                      "expression": "`activity_tier`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "📊 Share of All Comments by Activity Tier"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2D9DDB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "activity_tier",
+                  "axis": {
+                    "title": "Activity tier"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(pct_of_all_comments)",
+                  "axis": {
+                    "title": "Share of comments (%)"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(pct_of_all_comments)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "sentiment_pie_v3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b038c13b",
+                  "fields": [
+                    {
+                      "name": "sum(comments)",
+                      "expression": "SUM(`comments`)"
+                    },
+                    {
+                      "name": "sentiment_label",
+                      "expression": "`sentiment_label`"
+                    },
+                    {
+                      "name": "avg(pct)",
+                      "expression": "AVG(`pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "💬 Comment Sentiment"
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(comments)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "sentiment_label",
+                  "scale": {
+                    "mappings": [
+                      {
+                        "color": "#27AE60",
+                        "value": "😊 Positive"
+                      },
+                      {
+                        "color": "#9AA4B2",
+                        "value": "😐 Neutral"
+                      },
+                      {
+                        "color": "#E5484D",
+                        "value": "😠 Negative"
+                      }
+                    ],
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(pct)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 4,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
